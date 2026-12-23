@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-Summary statistics and the five-panel catalog figure (manuscript Figure 8)
+Summary statistics and the five-panel catalog figure
 from the CSV written by ``run_month.py``.
 
 Example

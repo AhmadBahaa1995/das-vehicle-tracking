@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
 Per-vehicle diagnostics drawn at random from across the production period,
-one per week (manuscript Figure 9).
+one per week.
 
 For each week: pick a random (day, hour), load a short window, track every
 detection with the production parameters, choose one valid vehicle at random
