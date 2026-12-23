@@ -1,6 +1,5 @@
 """
-Kalman-fused F-K slant-stack vehicle tracker (manuscript "Kalman-filtered
-tracking with RTS smoothing").
+Kalman-fused F-K slant-stack vehicle tracker.
 
 For each detection at the monitor channel:
 
@@ -12,8 +11,8 @@ For each detection at the monitor channel:
    measurement (gated, with position skepticism).  A window is *alive* only if
    the F-K contrast, the centroid distance and the local energy all pass; the
    track ends after ``max_consecutive_misses`` dead windows.
-3. **Score** - ``score = sqrt(P_norm) * mean_energy_alive * n_updates * alive_frac``
-   (Eq. 16); the highest-scoring seed is the vehicle's track.
+3. **Score** - ``score = sqrt(P_norm) * mean_energy_alive * n_updates * alive_frac``.
+   The highest-scoring seed is the vehicle's track.
 4. **Smooth** - an RTS pass over the merged track gives the speed profile and
    its uncertainty.  Tracks with too few updates, near-zero travel distance or
    a speed outside the valid range are rejected.
@@ -70,7 +69,7 @@ def extract_patch(matrix, t_center, ch_center, half_time_sec, half_space_ch, fs)
 
 def deslant_centroid(patch, ch_lo, v_ms, fs, dx, top_frac=0.8):
     """
-    De-slant position measurement (Eqs. 17-18): shear each time row by the
+    De-slant position measurement: shear each time row by the
     current velocity so the diagonal streak collapses to a vertical ridge, then
     return the energy-weighted column centroid as an absolute channel index.
     """

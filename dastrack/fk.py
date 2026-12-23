@@ -1,5 +1,5 @@
 """
-F-K slant-stack velocity measurement (manuscript Eqs. 5-9).
+F-K slant-stack velocity measurement.
 
 Sign convention: a physical velocity ``v > 0`` means the vehicle moves toward
 higher channel index.  With numpy's FFT convention such a streak maps onto the

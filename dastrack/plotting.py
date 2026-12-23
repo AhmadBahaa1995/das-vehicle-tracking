@@ -1,6 +1,6 @@
 """
 Figures: preprocessing chain, entry detection, per-vehicle diagnostic
-(manuscript Figures 5 and 9) and the per-chunk quality-control image written
+and the per-chunk quality-control image written
 by the production run.
 """
 import os
@@ -97,7 +97,7 @@ def plot_entry_detection(clean_matrix, smoothed, start_times, monitor_channel, m
 def plot_vehicle_diagnostic(result, matrix, fs, dx, background_tracks=(), title=None,
                             save_path=None, show=True):
     """
-    Six-panel diagnostic for one tracked vehicle (manuscript Figures 5 and 9):
+    Six-panel diagnostic for one tracked vehicle:
     (A) lifecycle on the full waterfall, (B) track zoom, (C) bootstrap F-K
     spectrum with the winning line, (D) slant-stack peaks and the chosen seed,
     (E) RTS speed profile with uncertainty, (F) summary.

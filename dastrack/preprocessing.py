@@ -1,5 +1,5 @@
 """
-Shared preprocessing chain (manuscript "Preprocessing" section, Eqs. 1-4).
+Shared preprocessing chain.
 
 bandpass (70-100 Hz, zero-phase SOS) -> |strain| -> mute bad channels ->
 per-channel median subtraction -> robust 2-98 percentile normalisation ->
@@ -24,7 +24,7 @@ def bandpass_matrix(raw_matrix, fs, fmin=70, fmax=100, order=4, trim_sec=1.0):
 
 
 def custom_wavelet_threshold(coeffs, lam=0.15, a=0.5):
-    """Hybrid hard/soft threshold (Eq. 4) applied to detail levels only."""
+    """Hybrid hard/soft threshold applied to detail levels only."""
     out = []
     for i, c in enumerate(coeffs):
         if i == 0:

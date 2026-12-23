@@ -1,5 +1,5 @@
 """
-Constant-velocity Kalman filter with RTS smoother (manuscript Eqs. 10-15, 18-19).
+Constant-velocity Kalman filter with RTS smoother.
 
 State ``x = [channel position, signed velocity (m/s)]``.  Velocity updates come
 from the F-K slant-stack; position updates come from the de-slant centroid.

@@ -1,5 +1,5 @@
 """
-Month-scale production run (manuscript "Month-Scale Production Deployment").
+Month-scale production run.
 
 A date range is split into hours; hours are distributed over worker processes;
 each worker splits its hour into continuous 10-minute chunks (bounded memory),

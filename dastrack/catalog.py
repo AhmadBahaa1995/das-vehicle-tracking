@@ -1,5 +1,5 @@
 """
-Month-catalog statistics and figure (manuscript Figure 8, Table 4).
+Month-catalog statistics and figure.
 
 Reads the CSV written by :func:`dastrack.production.write_catalog`, whose
 ``time`` column is already in local time (JST).
@@ -45,7 +45,7 @@ def _volume_speed_3h(df):
 
 
 def summarize_catalog(df):
-    """Summary numbers of the kind reported in Table 4 / the Results text."""
+    """Summary numbers of the kind reported in the paper."""
     right = df.loc[df['speed'] > 0, 'speed']
     left = df.loc[df['speed'] < 0, 'speed'].abs()
     daily = df.set_index('time').resample('D').size()

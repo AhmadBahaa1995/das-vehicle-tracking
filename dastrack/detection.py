@@ -1,5 +1,5 @@
 """
-Vehicle detection at a monitor channel (manuscript "Vehicle detection").
+Vehicle detection at a monitor channel.
 
 A narrow band of channels at the monitor position is averaged, smoothed with a
 low-order Butterworth low-pass, and a derivative-based peak search returns the

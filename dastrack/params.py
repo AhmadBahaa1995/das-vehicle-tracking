@@ -4,11 +4,10 @@ Parameter sets.
 ``DETECTION`` holds the detection / validity settings shared by every run.
 
 ``TRACKER_DEVELOPMENT`` is the tracker configuration used on the ten-minute
-development window (manuscript Method section, Figures 3-5 and 7).
+development window.
 
 ``TRACKER_PRODUCTION`` is the configuration used for the month-scale
-February 2024 production run (manuscript "Month-Scale Production Deployment",
-Figures 8-9, Table 4).  It differs from the development set only in the
+February 2024 production run.  It differs from the development set only in the
 velocity-gate limits and the Kalman noise terms (smoother tracks).
 """
 
