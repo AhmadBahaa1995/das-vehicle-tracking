@@ -4,6 +4,32 @@ Code accompanying
 
 > Ahmad, A. B., T. Tsuji, and M. Karrenbach. *Urban Traffic Kinematics from Telecommunication Fiber: Kalman-Fused F-K Slant-Stacking of DAS Data.*
 
+The repository also contains the detection and tracking pipeline of
+
+> Ahmad, A. B., T. Tsuji, and M. Karrenbach. *Separating Overlapping Vehicle Signatures in Urban Distributed Acoustic Sensing Records Using Local Trajectory Contrast and Footprint Fitting.*
+
+**Start here: [`notebooks/ltc_vehicle_tracking.ipynb`](notebooks/ltc_vehicle_tracking.ipynb).** This annotated notebook is the complete pipeline proposed in that paper.
+
+## Detection and tracking with local trajectory contrast (LTC)
+
+LTC compares the vibration along a moving path with the vibration on two parallel paths, one on either side. It gives the crossing time, direction and speed of each vehicle, so two vehicles that pass in opposite directions a second apart can be counted separately.
+
+```
+raw DAS ──► preprocessing ──► LTC detection ──► Kalman tracking ──► track checks ──► footprint test ──► vehicle table
+            (70–100 Hz,        (time, direction,  (F-K velocity +     (repeated or     (one vehicle
+             scaling, wavelet)  speed)             LTC position)       weak tracks)     or two?)
+```
+
+1. Install the requirements (see *Installation*) and Jupyter: `pip install notebook`.
+2. Download the ten-minute sample from Zenodo into `data/` (see [data/README.md](data/README.md)).
+3. Open the notebook and choose *Run All*. It takes one to two minutes and writes `results/ltc/vehicles.csv`.
+
+All settings are in one cell near the top of the notebook. The footprint shape and decision rule are stored in `dastrack/footprint_parameters.json`. They were learned from Tokyo recordings, so relearn them, or skip step 6, for another fiber. On the sample, the notebook reports 31 vehicle tracks. LTC needs 3 s of data on each side of a crossing. For continuous monitoring, use overlapping blocks.
+
+The rest of this page describes the `dastrack` package, which detects vehicles from peaks at the monitor channel. The LTC paper uses it for comparison.
+
+## The dastrack package
+
 It is a training-free pipeline that recovers each vehicle's **speed, direction and full trajectory with uncertainty** from distributed acoustic sensing (DAS) data recorded on buried telecommunication fiber. It also contains the **parallel production driver** used to catalog one month of continuous data.
 
 ```
@@ -43,13 +69,15 @@ dastrack/            the pipeline as an importable package
   production.py      parallel month-scale driver, catalog writer
   catalog.py         month-catalog statistics and figure
   plotting.py        preprocessing, detection, per-vehicle diagnostic, QC figures
+  footprint_parameters.json  footprint shape and decision rule (LTC notebook)
 scripts/
   run_window.py              one continuous window (e.g. the 10-min development window)
   run_month.py               month-scale parallel production run → catalog CSV
   plot_month_catalog.py      catalog statistics + Figure 8
   plot_weekly_diagnostics.py random per-vehicle diagnostics, one per week (Figure 9)
 notebooks/
-  walkthrough.ipynb          step-by-step walkthrough of the method on one window
+  ltc_vehicle_tracking.ipynb LTC detection and tracking pipeline, complete and annotated
+  walkthrough.ipynb          step-by-step walkthrough of the dastrack package on one window
 tests/                       end-to-end tests on the sample data
 data/                        put the downloaded sample file here (see data/README.md)
 ```
@@ -162,7 +190,7 @@ pip install pytest
 pytest tests
 ```
 
-The tests run the window pipeline and the production worker on the sample file. Among other things they check the sign convention: positive velocity means the track moves toward higher channel index. They are skipped if no sample file is in `data/`.
+The tests run the window pipeline and the production worker on the sample file. Among other things they check the sign convention: positive velocity means the track moves toward higher channel index. They are skipped if no sample file is in `data/`. `tests/test_ltc_notebook.py` checks the functions of the LTC notebook on simulated vehicles, which needs no data, and runs the whole notebook if the sample is available.
 
 ## Data availability
 
