@@ -1,14 +1,10 @@
-# dastrack — Kalman-fused F-K slant-stack vehicle tracking on telecom-fiber DAS
+# dastrack — vehicle detection and tracking on telecom-fiber DAS
 
 Code accompanying
 
-> Ahmad, A. B., T. Tsuji, and M. Karrenbach. *Urban Traffic Kinematics from Telecommunication Fiber: Kalman-Fused F-K Slant-Stacking of DAS Data.*
-
-The repository also contains the detection and tracking pipeline of
-
 > Ahmad, A. B., T. Tsuji, and M. Karrenbach. *Separating Overlapping Vehicle Signatures in Urban Distributed Acoustic Sensing Records Using Local Trajectory Contrast and Footprint Fitting.*
 
-**Start here: [`notebooks/ltc_vehicle_tracking.ipynb`](notebooks/ltc_vehicle_tracking.ipynb).** This annotated notebook is the complete pipeline proposed in that paper.
+**Start here: [`notebooks/ltc_vehicle_tracking.ipynb`](notebooks/ltc_vehicle_tracking.ipynb).** This annotated notebook is the complete detection and tracking pipeline proposed in the paper.
 
 ## Detection and tracking with local trajectory contrast (LTC)
 
@@ -26,7 +22,7 @@ raw DAS ──► preprocessing ──► LTC detection ──► Kalman trackin
 
 All settings are in one cell near the top of the notebook. The footprint shape and decision rule are stored in `dastrack/footprint_parameters.json`. They were learned from Tokyo recordings, so relearn them, or skip step 6, for another fiber. On the sample, the notebook reports 31 vehicle tracks. LTC needs 3 s of data on each side of a crossing. For continuous monitoring, use overlapping blocks.
 
-The rest of this page describes the `dastrack` package, which detects vehicles from peaks at the monitor channel. The LTC paper uses it for comparison.
+The rest of this page describes the `dastrack` package, which detects vehicles from peaks at the monitor channel. The paper uses it for comparison.
 
 ## The dastrack package
 
@@ -43,12 +39,12 @@ raw DAS ──► preprocessing ──► detection at ──► F-K slant-stack
 
 | Stage | What it does | Code |
 |---|---|---|
-| Preprocessing (Eqs. 1–4) | 4th-order zero-phase Butterworth 70–100 Hz, 1 s edge trim → \|strain\| → mute bad channels → per-channel median subtraction → 2–98 percentile normalisation → db4 wavelet denoise (2 levels, hybrid hard/soft threshold, λ = 0.15, a = 0.5) | `dastrack/preprocessing.py` |
+| Preprocessing | 4th-order zero-phase Butterworth 70–100 Hz, 1 s edge trim → \|strain\| → mute bad channels → per-channel median subtraction → 2–98 percentile normalisation → db4 wavelet denoise (2 levels, hybrid hard/soft threshold, λ = 0.15, a = 0.5) | `dastrack/preprocessing.py` |
 | Detection | Mean of 5 channels at the monitor channel → 1.5 Hz low-pass envelope → peak search (threshold 0.30, ≥ 4 s apart) | `dastrack/detection.py` |
-| F-K measurement (Eqs. 5–9) | 2-D Hann taper → F-K power → slant-stack scan of mean power along *f = −vk* for 360 candidate velocities, \|f\| ≤ 0.08 Hz excluded | `dastrack/fk.py` |
-| Kalman tracking (Eqs. 10–15) | State [channel, velocity]; constant-velocity model; F-K velocity updates (gated, contrast-scaled noise) and de-slant centroid position updates (trust radius 13 ch, position skepticism 3.0) | `dastrack/kalman.py`, `dastrack/tracker.py` |
-| Multi-seed bootstrap (Eq. 16) | Top-3 bootstrap peaks + guaranteed opposite direction; score = √P_norm · mean on-track energy · n_updates · alive fraction | `dastrack/tracker.py` |
-| Lifecycle + RTS (Eqs. 17–19) | Window alive only if F-K contrast ≥ 1.5, centroid within the trust radius and local energy above the floor; 2 dead windows end the track; RTS backward pass; reject tracks with < 3 updates, < 10 m travel, or speed outside 10–80 km/h | `dastrack/tracker.py` |
+| F-K measurement | 2-D Hann taper → F-K power → slant-stack scan of mean power along *f = −vk* for 360 candidate velocities, \|f\| ≤ 0.08 Hz excluded | `dastrack/fk.py` |
+| Kalman tracking | State [channel, velocity]; constant-velocity model; F-K velocity updates (gated, contrast-scaled noise) and de-slant centroid position updates (trust radius 13 ch, position skepticism 3.0) | `dastrack/kalman.py`, `dastrack/tracker.py` |
+| Multi-seed bootstrap | Top-3 bootstrap peaks + guaranteed opposite direction; score = √P_norm · mean on-track energy · n_updates · alive fraction | `dastrack/tracker.py` |
+| Lifecycle + RTS | Window alive only if F-K contrast ≥ 1.5, centroid within the trust radius and local energy above the floor; 2 dead windows end the track; RTS backward pass; reject tracks with < 3 updates, < 10 m travel, or speed outside 10–80 km/h | `dastrack/tracker.py` |
 | Production run | Date range → hours → worker processes → 10-minute chunks → catalog CSV + per-chunk QC images | `dastrack/production.py` |
 
 **Sign convention.** Velocity > 0 means the vehicle moves toward higher channel index (`direction = +1`). Such a streak lies on the line *f = −vk* in the F-K plane.
@@ -73,8 +69,8 @@ dastrack/            the pipeline as an importable package
 scripts/
   run_window.py              one continuous window (e.g. the 10-min development window)
   run_month.py               month-scale parallel production run → catalog CSV
-  plot_month_catalog.py      catalog statistics + Figure 8
-  plot_weekly_diagnostics.py random per-vehicle diagnostics, one per week (Figure 9)
+  plot_month_catalog.py      catalog statistics and figure
+  plot_weekly_diagnostics.py random per-vehicle diagnostics, one per week
 notebooks/
   ltc_vehicle_tracking.ipynb LTC detection and tracking pipeline, complete and annotated
   walkthrough.ipynb          step-by-step walkthrough of the dastrack package on one window
@@ -130,11 +126,11 @@ The sample is a single file holding only the raw data of the 500 study-segment c
 
 The walkthrough notebook (`notebooks/walkthrough.ipynb`) runs the method step by step on the same file.
 
-## Reproducing the paper
+## Runs with the dastrack package
 
 The study segment is ~1 km long: 500 channels (local channels 0–500), with the monitor channel at local channel 190. The full archive is not public (see *Data availability*). With access to it, replace `<CH0>` and `<CH1> = <CH0> + 500` with the absolute channel range of the segment. With the sample, the development-window run is the quick-start command above.
 
-**Development window** (Method section, Figures 3–5 and 7: 2 February 2024, 09:00–09:10 JST = 00:00–00:10 UTC):
+**Development window** (2 February 2024, 09:00–09:10 JST = 00:00–00:10 UTC):
 
 ```bash
 python scripts/run_window.py --data-root /path/to/archive --date 2024/02/02 --hour 0 --minutes 0 10 \
@@ -142,14 +138,14 @@ python scripts/run_window.py --data-root /path/to/archive --date 2024/02/02 --ho
     --out results/development --plots
 ```
 
-**Month-scale production run** (Figures 8–9, Table 4: 1–28 February 2024, 672 hours):
+**Month-scale production run** (1–28 February 2024, 672 hours). This is the peak-based catalog described in the supplementary material:
 
 ```bash
 python scripts/run_month.py --data-root /path/to/archive --start 2024-02-01 --end 2024-02-28 \
     --first-channel <CH0> --last-channel <CH1> --monitor-ch 190 --workers 8 --out results/month
 
 python scripts/plot_month_catalog.py --csv results/month/catalog_2024-02-01_to_2024-02-28.csv \
-    --start 2024-02-01 --end 2024-02-28 --out results/month/figure8_catalog.png
+    --start 2024-02-01 --end 2024-02-28 --out results/month/month_catalog.png
 
 python scripts/plot_weekly_diagnostics.py --data-root /path/to/archive --start 2024-02-01 --end 2024-02-28 \
     --first-channel <CH0> --last-channel <CH1> --monitor-ch 190 --out results/month/weekly_diagnostics

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the article below."
-title: "dastrack: Kalman-fused F-K slant-stack vehicle tracking on telecom-fiber DAS"
+title: "dastrack: vehicle detection and tracking on telecom-fiber DAS"
 version: 1.0.0
 license: MIT
 repository-code: "https://github.com/AhmadBahaa1995/das-vehicle-tracking"
@@ -16,7 +16,7 @@ authors:
     affiliation: "Seismics Unusual LLC"
 preferred-citation:
   type: article
-  title: "Urban Traffic Kinematics from Telecommunication Fiber: Kalman-Fused F-K Slant-Stacking of DAS Data"
+  title: "Separating Overlapping Vehicle Signatures in Urban Distributed Acoustic Sensing Records Using Local Trajectory Contrast and Footprint Fitting"
   authors:
     - family-names: Ahmad
       given-names: Ahmad B.
@@ -24,5 +24,4 @@ preferred-citation:
       given-names: Takeshi
     - family-names: Karrenbach
       given-names: Martin
-  journal: "Seismological Research Letters"
   year: 2026
